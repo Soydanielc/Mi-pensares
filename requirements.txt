@@ -1,6 +1,6 @@
 fastapi
 uvicorn
-python-doctenv
+python-dotenv
 python-multipart
 pydantic
 supabase
