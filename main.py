@@ -1,7 +1,7 @@
 import os
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from supabase import Client, create_client
@@ -18,12 +18,6 @@ mi_cliente: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 class poesiaEntrantes(BaseModel):
     titulo: str
     contenido: str
-    creado_en: str
-
-
-class musicasEntrantes(BaseModel):
-    titulo: str
-    url: str
     creado_en: str
 
 
@@ -78,17 +72,33 @@ async def musicaDB():
 
 
 @app.post("/musicas")
-async def RegMusica(musica: musicasEntrantes):
+async def musicaEntrante(titulo: str = Form(...), archivo: UploadFile = File(...)):
     try:
-        datos = {
-            "titulo": musica.titulo,
-            "url": musica.url,
-            "creado_en": musica.creado_en,
+        bytes_files = await archivo.read()
+
+        direccion_archivo = f"public/{archivo.filename}"
+
+        mi_cliente.storage.from_("canciones").upload(
+            path=direccion_archivo,
+            file=bytes_files,
+        )
+
+        url_publica = mi_cliente.storage.from_("canciones").get_public_url(
+            direccion_archivo
+        )
+
+        response = (
+            mi_cliente.table("musicas")
+            .insert({"titulo": titulo, "url": url_publica})
+            .execute()
+        )
+        return {
+            "Mensaje": "Cancion subida con exito",
+            "url": url_publica,
+            "data": response.data,
         }
-        response = mi_cliente.table("musicas").insert(datos).execute()
-        return {"data": response.data}
     except Exception as e:
-        raise HTTPException(status_code=(500), detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/respuesta")
