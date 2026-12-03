@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+python-doctenv
+python-multipart
+pydantic
+supabase
