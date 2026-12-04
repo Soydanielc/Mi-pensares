@@ -25,11 +25,13 @@ class respuestasEntrantes(BaseModel):
     respuesta: str
 
 
+origins = ["https://soydanielc.github.io/Mi-pensares"]
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
     allow_headers=["*"],
-    allow_origins=["*"],
+    allow_origins=origins,
     allow_methods=["GET", "PUT", "DELETE", "POST"],
 )
 
