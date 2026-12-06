@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght=300;400;600&family=Share+Tech+Mono&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Share+Tech+Mono&display=swap');
 
 :root {
     --yellow-primary: #FFD700;
@@ -66,15 +66,13 @@ body {
     height: 55px;
     border: none;
     border-radius: 50%;
-    background: rgba(18,18,28,.55);
+    background: rgba(18, 18, 28, 0.55);
     color: #ffd86b;
     font-size: 20px;
     backdrop-filter: blur(12px);
     cursor: pointer;
     z-index: 9999;
-    transition: .25s, opacity .5s ease, transform 0.3s ease;
-    
-    /* Cambiado por defecto a oculto */
+    transition: background 0.25s ease, box-shadow 0.25s ease, opacity 0.5s ease, transform 0.3s ease;
     opacity: 0;
     pointer-events: none;
     transform: scale(0.5);
@@ -86,14 +84,14 @@ body {
     transform: scale(1);
 }
 
-#music-toggle:hover{
+#music-toggle:hover {
     transform: scale(1.08);
-    background: rgba(30,30,50,.8);
-    box-shadow: 0 0 18px rgba(255,216,107,.5);
+    background: rgba(30, 30, 50, 0.8);
+    box-shadow: 0 0 18px rgba(255, 216, 107, 0.5);
 }
 
-#music-toggle.muted{
-    color:#888;
+#music-toggle.muted {
+    color: #888;
 }
 
 /* PANTALLA DE INICIO */
@@ -207,7 +205,7 @@ body {
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     opacity: 0;
     transform: scale(0.95);
-    transition: opacity 1s ease 0.5s, transform 1s ease 0.5s;
+    transition: opacity 0.6s ease, transform 0.6s ease;
     display: none;
 }
 
@@ -273,6 +271,12 @@ body {
     transform: translateY(-2px);
 }
 
+.action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
 /* Panel de Cierre */
 .final-envelope {
     display: none;
@@ -282,27 +286,30 @@ body {
     margin-top: 25px;
 }
 
-.final-envelope h2 { 
-    color: var(--yellow-primary); 
-    margin-bottom: 15px; 
+.final-envelope h2 {
+    color: var(--yellow-primary);
+    margin-bottom: 15px;
     font-size: 1.3rem;
 }
 
-.signature { 
-    margin-top: 35px; 
-    font-family: 'Share Tech Mono', monospace; 
-    text-align: right; 
-    color: var(--yellow-primary); 
-    font-size: 1.1rem; 
+.signature {
+    margin-top: 35px;
+    font-family: 'Share Tech Mono', monospace;
+    text-align: right;
+    color: var(--yellow-primary);
+    font-size: 1.1rem;
     line-height: 1.5;
 }
 
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 
-/* BOTÓN DEL SIDEBAR */
-#open-sidebar-btn {
-position: fixed;
-    bottom: 20px;
+/* BOTONES FLOTANTES DE SIDEBARS (POESÍA Y MÚSICA) */
+#open-sidebar-btn,
+#open-music-btn {
+    position: fixed;
     left: 20px;
     background: rgba(18, 18, 28, 0.65);
     border: 1px solid var(--yellow-primary);
@@ -316,13 +323,24 @@ position: fixed;
     opacity: 1;
     transition: opacity 0.5s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
-#open-sidebar-btn:hover {
+
+#open-sidebar-btn {
+    bottom: 20px;
+}
+
+#open-music-btn {
+    bottom: 85px;
+}
+
+#open-sidebar-btn:hover,
+#open-music-btn:hover {
     box-shadow: 0 0 15px var(--yellow-primary);
     transform: scale(1.05);
 }
 
-/* Clase utilitaria para desvanecer el botón de poesías */
-#open-sidebar-btn.hidden-state {
+/* Clase utilitaria unificada para ocultar ambos botones laterales al leer */
+#open-sidebar-btn.hidden-state,
+#open-music-btn.hidden-state {
     opacity: 0 !important;
     pointer-events: none !important;
 }
@@ -342,44 +360,51 @@ position: fixed;
     text-align: center;
     transition: all 0.3s ease;
 }
+
 .return-btn:hover {
     background: rgba(255, 215, 0, 0.1);
     box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
 }
 
-/* SIDEBAR LATERAL DERECHO */
+/* SIDEBAR LATERAL IZQUIERDO */
 .sidebar {
     position: fixed;
     top: 0;
-    left: -400px; /* Cambiado de right a left para ocultarlo a la izquierda */
+    left: -400px;
     width: 100%;
     max-width: 400px;
     height: 100%;
-    background: rgba(6, 7, 13, 0.65); 
-    backdrop-filter: blur(16px); 
+    background: rgba(6, 7, 13, 0.78);
+    backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-right: 1px solid rgba(255, 215, 0, 0.15); /* Borde ahora a la derecha del panel */
+    border-right: 1px solid rgba(255, 215, 0, 0.15);
     z-index: 10000;
-    transition: left 0.4s cubic-bezier(0.1, 0.7, 0.1, 1); /* Animación sobre la propiedad left */
+    transition: left 0.4s cubic-bezier(0.1, 0.7, 0.1, 1);
     padding: 40px 25px;
     overflow-y: auto;
 }
 
 .sidebar.active {
-    left: 0; /* Al activarse se alinea a la izquierda */
+    left: 0;
 }
-.close-btn, .close-notebook {
+
+.close-btn,
+.close-notebook {
     position: absolute;
     top: 20px;
-    right: 20px; /* Cambiado de left a right */
+    right: 20px;
     background: none;
     border: none;
     color: var(--text-muted);
     font-size: 2rem;
     cursor: pointer;
-    transition: 0.2s;
+    transition: color 0.2s ease;
 }
-.close-btn:hover, .close-notebook:hover { color: var(--yellow-primary); }
+
+.close-btn:hover,
+.close-notebook:hover {
+    color: var(--yellow-primary);
+}
 
 /* TEXTOS DEL SIDEBAR */
 .title-poesia {
@@ -393,6 +418,7 @@ position: fixed;
     margin-bottom: 15px;
     text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
 }
+
 .desc-poesia {
     font-size: 0.95rem;
     color: var(--text-muted);
@@ -401,25 +427,28 @@ position: fixed;
     margin-bottom: 30px;
 }
 
-/* TARJETAS DE POEMAS */
+/* TARJETAS DE POEMAS Y CANCIONES */
 .cards-grid {
     display: flex;
     flex-direction: column;
     gap: 15px;
 }
+
 .poem-card {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 215, 0, 0.1);
     padding: 15px;
     border-radius: 8px;
     cursor: pointer;
-    transition: 0.3s;
+    transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
 }
+
 .poem-card:hover {
     background: rgba(255, 215, 0, 0.05);
     border-color: var(--yellow-primary);
-    transform: translateX(-5px);
+    transform: translateX(5px);
 }
+
 .poem-card h3 {
     font-size: 1rem;
     color: #fff;
@@ -430,29 +459,33 @@ position: fixed;
 .modal {
     display: none;
     position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.8);
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
     z-index: 100000;
     justify-content: center;
     align-items: center;
     padding: 20px;
 }
+
 .notebook-container {
     position: relative;
     width: 100%;
     max-width: 550px;
     animation: fadeIn 0.3s ease;
 }
-/* MODAL BLOC DE NOTAS - SECCIÓN CORREGIDA */
+
 .notebook-paper {
-    background: #fdfaf2; 
+    background: #fdfaf2;
     color: #2c3e50;
     border-radius: 4px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     border-left: 3px solid #FFD700;
     padding: 30px;
     max-height: 90vh;
-    overflow-y: scroll;
+    overflow-y: auto;
 }
 
 #notebook-title {
@@ -461,6 +494,7 @@ position: fixed;
     font-weight: 600;
     color: #1a252f;
     margin-bottom: 20px;
+    padding-right: 25px;
 }
 
 #notebook-content {
@@ -468,35 +502,13 @@ position: fixed;
     font-size: 1.05rem;
     white-space: pre-wrap;
     line-height: 30px;
-    
-    /* El degradado de líneas se mueve aquí para sincronizarse milimétricamente con cada renglón */
-    background-image: linear-gradient(#e1e7ed 1px, transparent 1px);
-    background-size: 100% 30px;
-    background-position: 0 25px; /* Ajuste sutil para que el texto se apoye en la línea */
-}
-
-
-/* BOTÓN FLOTANTE MÚSICA (PC por defecto abajo a la izquierda, arriba del de poesía) */
-#open-music-btn {
-    position: fixed;
-    bottom: 85px; /* Justo arriba del botón de poesía que tiene bottom: 20px */
-    left: 20px;
-    background: rgba(18, 18, 28, 0.65);
-    border: 1px solid var(--yellow-primary);
-    color: var(--yellow-primary);
-    padding: 12px 20px;
-    border-radius: 30px;
-    cursor: pointer;
-    font-family: 'Share Tech Mono', monospace;
-    z-index: 999;
-    backdrop-filter: blur(8px);
-    opacity: 1;
-    transition: all 0.3s ease;
-}
-
-#open-music-btn:hover {
-    box-shadow: 0 0 15px var(--yellow-primary);
-    transform: scale(1.05);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 29px,
+        #e1e7ed 29px,
+        #e1e7ed 30px
+    );
 }
 
 /* TARJETA DEL REPRODUCTOR */
@@ -511,11 +523,13 @@ position: fixed;
     overflow: hidden;
 }
 
-/* Simulación de constelación interna en el reproductor */
 .player-stars {
     position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background-image: 
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
         radial-gradient(1px 1px at 20px 30px, var(--yellow-glow), transparent),
         radial-gradient(1.5px 1.5px at 75px 120px, #fff, transparent),
         radial-gradient(1px 1px at 140px 60px, var(--yellow-glow), transparent),
@@ -539,13 +553,12 @@ position: fixed;
 }
 
 #current-song-title {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: 400;
     margin-top: 5px;
     color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.4;
+    word-break: break-word;
 }
 
 .player-controls {
@@ -563,7 +576,7 @@ position: fixed;
     color: var(--text-muted);
     font-size: 1.3rem;
     cursor: pointer;
-    transition: 0.2s;
+    transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .player-controls button:hover {
@@ -577,35 +590,31 @@ position: fixed;
     filter: drop-shadow(0 0 8px var(--yellow-primary));
 }
 
-/* RESPONSIVIDAD PARA DISPOSITIVOS MÓVILES (TELÉFONOS) */
+/* RESPONSIVIDAD PARA DISPOSITIVOS MÓVILES */
 @media (max-width: 768px) {
-    #open-sidebar-btn {
-        bottom: auto;
+    #open-sidebar-btn,
+    #open-music-btn {
         left: 20px;
-        top: 20px; /* Se mueve a la parte superior izquierda */
+        bottom: auto;
         padding: 10px 16px;
         font-size: 0.85rem;
     }
-    
+
+    #open-sidebar-btn {
+        top: 20px;
+    }
+
+    #open-music-btn {
+        top: 72px;
+    }
+
     .terminal-container {
         padding: 20px 15px;
         width: 95%;
     }
-    
+
     .title-estelar {
         font-size: 1.5rem;
         letter-spacing: 4px;
     }
-    #open-sidebar-btn {
-        top: 20px; /* Botón Poesía arriba a la izquierda */
-        left: 20px;
-        bottom: auto;
-    }
-
-    #open-music-btn {
-        top: 75px; /* Botón Música abajo del botón de poesía en Tlf */
-        left: 20px;
-        bottom: auto;
-    }
-
 }

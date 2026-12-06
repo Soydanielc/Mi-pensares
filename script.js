@@ -1,170 +1,185 @@
-const API_URL = `https://mi-pensares.onrender.com`;
+const API_URL = "https://mi-pensares.onrender.com";
 
-// Generador de estrellas de fondo
+// Contenido de la bitácora
+const paragraphs = [
+  "En la luna y el sol se encuentran la belleza y el poder de Dios y, aun así, al mirar tu reflejo puedo ver su mejor creación.",
+  "Hace meses pense en entregarte esto, tuve un intento, uno que sinceramente no se como termino, ahora, sin conocer tal cosa quisiera auque sea no quedarme yo solo con esto que he decidido que te pertenece.",
+  "Me gustas... o tal vez podría decir que me encantas.",
+  "He tratado de decírtelo, aunque los nervios me ganan; mi mente se nubla al estar cerca de ti. Sinceramente, el simple hecho de estar a solas contigo es suficiente para no pensar en nada más.",
+  "Hubiera querido decírtelo antes, pero mi mente me saboteaba. De hecho, más de una vez escribí mensajes diciéndote lo que siento... y terminé borrándolos.",
+  "Aun cuando los nervios me ganan, no quisiera perder la oportunidad de decírtelo. Lastimosamente, no suelo darte muchos halagos sobre tu belleza, pero me encantaría que supieras lo única, bella, hermosa y preciosa que eres. Eres alguien muy especial para mí. Me encanta cuando sonríes; me fascina escucharte. Tu canto desvía toda mi atención hacia tu voz, y tu forma de distraerte suele convertirse en mi momento favorito de admiración.",
+];
+
+// Estado global de la aplicación
+const state = {
+  currentParagraphIndex: 0,
+  charIndex: 0,
+  currentDiv: null,
+  currentTextNode: null,
+  poemasCargados: false,
+  musicasCargadas: false,
+  playlist: [],
+  currentSongIndex: 0,
+  isUploading: false,
+};
+
+// Referencias al DOM
+const dom = {
+  music: document.getElementById("bg-music"),
+  musicToggleBtn: document.getElementById("music-toggle"),
+  playerPlayBtn: document.getElementById("player-play-btn"),
+  songTitle: document.getElementById("current-song-title"),
+  box: document.getElementById("message-box"),
+  nextBtn: document.getElementById("next-trigger"),
+  welcome: document.getElementById("welcome-screen"),
+  terminal: document.getElementById("main-terminal"),
+  finalPanel: document.getElementById("final-panel"),
+  sidebarPoemasBtn: document.getElementById("open-sidebar-btn"),
+  sidebarMusicBtn: document.getElementById("open-music-btn"),
+};
+
+// ==========================================
+// INICIALIZACIÓN UNIFICADA
+// ==========================================
+window.addEventListener("DOMContentLoaded", async () => {
+  buildSpace();
+
+  if (dom.music) {
+    dom.music.volume = 0.5;
+    // Sincronizar UI automáticamente ante cualquier cambio nativo del audio
+    dom.music.addEventListener("play", () => syncAudioUI(true));
+    dom.music.addEventListener("pause", () => syncAudioUI(false));
+    dom.music.addEventListener("ended", nextSong);
+  }
+
+  await initMusicCatalog();
+});
+
+// ==========================================
+// FONDO ESTELAR
+// ==========================================
 function buildSpace() {
   const container = document.getElementById("space-container");
+  if (!container) return;
+
+  const fragment = document.createDocumentFragment();
   const density = 140;
-  container.innerHTML = "";
+
   for (let i = 0; i < density; i++) {
     const star = document.createElement("div");
     star.classList.add("star");
     if (Math.random() > 0.65) star.classList.add("yellow");
-    star.style.width = `${Math.random() * 2.5}px`;
-    star.style.height = star.style.width;
+
+    const size = `${Math.random() * 2.5}px`;
+    star.style.width = size;
+    star.style.height = size;
     star.style.left = `${Math.random() * 100}%`;
     star.style.top = `${Math.random() * 100}%`;
     star.style.animationDuration = `${Math.random() * 4 + 2}s`;
-    container.appendChild(star);
+    fragment.appendChild(star);
   }
+
+  container.innerHTML = "";
+  container.appendChild(fragment);
 }
-// Array de párrafos ordenados para la paginación interactiva
-const paragraphs = [
-  `En la luna y el sol se encuentran la belleza y el poder de Dios y, aun así, al mirar tu reflejo puedo ver su mejor creación.`,
 
-  `Hace meses pense en entregarte esto, tuve un intento, uno que sinceramente no se como termino, ahora, sin conocer tal cosa quisiera auque sea no quedarme yo solo con esto que he decidido que te pertenece.`,
-
-  `Me gustas... o tal vez podría decir que me encantas.`,
-
-  `He tratado de decírtelo, aunque los nervios me ganan; mi mente se nubla al estar cerca de ti. Sinceramente, el simple hecho de estar a solas contigo es suficiente para no pensar en nada más.`,
-
-  `Hubiera querido decírtelo antes, pero mi mente me saboteaba. De hecho, más de una vez escribí mensajes diciéndote lo que siento... y terminé borrándolos.`,
-
-  `Aun cuando los nervios me ganan, no quisiera perder la oportunidad de decírtelo. Lastimosamente, no suelo darte muchos halagos sobre tu belleza, pero me encantaría que supieras lo única, bella, hermosa y preciosa que eres. Eres alguien muy especial para mí. Me encanta cuando sonríes; me fascina escucharte. Tu canto desvía toda mi atención hacia tu voz, y tu forma de distraerte suele convertirse en mi momento favorito de admiración.`,
-];
-
-let currentParagraphIndex = 0;
-let charIndex = 0;
-const box = document.getElementById("message-box");
-const nextBtn = document.getElementById("next-trigger");
-let currentDiv = null;
-let poemasCargados = false;
-let playlist = [];
-let currentSongIndex = 0;
-let musicasCargadas = false;
-
-// Elementos globales de audio unificados
-const music = document.getElementById("bg-music");
-const musicBtn = document.getElementById("music-toggle");
-if (musicBtn) {
-  musicBtn.classList.toggle("hidden");
-}
-// Efecto Typewriter para el párrafo activo
+// ==========================================
+// BITÁCORA Y EFECTO TYPEWRITER
+// ==========================================
 function typeParagraph() {
-  const text = paragraphs[currentParagraphIndex];
+  const text = paragraphs[state.currentParagraphIndex];
 
-  if (charIndex < text.length) {
-    currentDiv.innerHTML += text.charAt(charIndex);
-    charIndex++;
-    setTimeout(typeParagraph, 22); // Velocidad óptima de lectura
+  if (state.charIndex < text.length) {
+    // Usar textNode evita destruir y re-renderizar el DOM en cada letra
+    state.currentTextNode.nodeValue += text.charAt(state.charIndex);
+    state.charIndex++;
+    setTimeout(typeParagraph, 22);
   } else {
-    // Agregar cursor parpadeante al final del párrafo activo
     const cursor = document.createElement("span");
-
     cursor.className = "cursor";
+    state.currentDiv.appendChild(cursor);
 
-    currentDiv.appendChild(cursor);
+    state.currentParagraphIndex++;
+    dom.nextBtn.innerText =
+      state.currentParagraphIndex < paragraphs.length
+        ? "Siguiente fragmento"
+        : "Abrir transmisión final";
 
-    // Pasamos al siguiente índice AQUÍ, cuando la animación de tipeo real terminó
-    currentParagraphIndex++;
-
-    // Configurar el texto del botón dinámicamente
-    if (currentParagraphIndex < paragraphs.length) {
-      nextBtn.innerText = "Siguiente fragmento";
-    } else {
-      nextBtn.innerText = "Abrir transmisión final";
-    }
-    nextBtn.style.display = "block";
+    dom.nextBtn.style.display = "block";
     smoothScroll();
   }
 }
-// Avanzar al siguiente bloque
-function advanceParagraph() {
-  nextBtn.style.display = "none";
 
-  // Remover el cursor del párrafo que acaba de terminar y atenuarlo
-  if (currentDiv) {
-    const cursor = currentDiv.querySelector(".cursor");
+function advanceParagraph() {
+  dom.nextBtn.style.display = "none";
+
+  if (state.currentDiv) {
+    const cursor = state.currentDiv.querySelector(".cursor");
     if (cursor) cursor.remove();
-    currentDiv.classList.add("faded");
+    state.currentDiv.classList.add("faded");
   }
-  // Si quedan párrafos por escribir en la lista
-  if (currentParagraphIndex < paragraphs.length) {
-    charIndex = 0;
-    currentDiv = document.createElement("div");
-    currentDiv.classList.add("paragraph-block");
-    box.appendChild(currentDiv);
+
+  if (state.currentParagraphIndex < paragraphs.length) {
+    state.charIndex = 0;
+    state.currentDiv = document.createElement("div");
+    state.currentDiv.classList.add("paragraph-block");
+
+    state.currentTextNode = document.createTextNode("");
+    state.currentDiv.appendChild(state.currentTextNode);
+    dom.box.appendChild(state.currentDiv);
 
     typeParagraph();
   } else {
-    // Si ya se mostraron todos los párrafos, despliega la propuesta final
-    document.getElementById("final-panel").style.display = "block";
+    dom.finalPanel.style.display = "block";
     smoothScroll();
   }
 }
 
-// Asegurar volumen al 50% al cargar la página
-window.addEventListener("DOMContentLoaded", () => {
-  if (music) music.volume = 0.5;
-});
-
-// Control de inicio de la experiencia
 function startExperience() {
-  // Configurar volumen e iniciar reproducción
-  music.volume = 0.5;
-  music.play().catch((err) => {
-    console.log("Audio bloqueado:", err);
-  });
+  playAudioSafely();
 
-  // Mostrar el botón de volumen con transición suave
-  musicBtn.classList.remove("hidden");
+  // Mostrar control de volumen superior y ocultar botones laterales durante la lectura
+  dom.musicToggleBtn?.classList.remove("hidden");
+  dom.sidebarPoemasBtn?.classList.add("hidden-state");
+  dom.sidebarMusicBtn?.classList.add("hidden-state");
 
-  // Ocultar el botón de poesías al iniciar la lectura
-  document.getElementById("open-sidebar-btn").classList.add("hidden-state");
-
-  const welcome = document.getElementById("welcome-screen");
-  const terminal = document.getElementById("main-terminal");
-
-  welcome.style.opacity = "0";
-  welcome.style.transform = "translateY(-20px)";
+  dom.welcome.style.opacity = "0";
+  dom.welcome.style.transform = "translateY(-20px)";
 
   setTimeout(() => {
-    welcome.style.display = "none";
-    terminal.style.display = "block";
+    dom.welcome.style.display = "none";
+    dom.terminal.style.display = "block";
     setTimeout(() => {
-      terminal.style.opacity = "1";
-      terminal.style.transform = "scale(1)";
+      dom.terminal.style.opacity = "1";
+      dom.terminal.style.transform = "scale(1)";
       advanceParagraph();
     }, 50);
   }, 1000);
 }
 
-// Función nueva para volver al panel principal
 function resetExperience() {
-  // Restaurar índices de control
-  currentParagraphIndex = 0;
-  charIndex = 0;
-  box.innerHTML = "";
+  state.currentParagraphIndex = 0;
+  state.charIndex = 0;
+  state.currentDiv = null;
+  state.currentTextNode = null;
+  dom.box.innerHTML = "";
 
-  // Ocultar terminal y panel final
-  document.getElementById("main-terminal").style.display = "none";
-  document.getElementById("main-terminal").style.opacity = "0";
-  document.getElementById("main-terminal").style.transform = "scale(0.95)";
-  document.getElementById("final-panel").style.display = "none";
-  nextBtn.style.display = "none";
-  currentDiv = null;
+  dom.terminal.style.display = "none";
+  dom.terminal.style.opacity = "0";
+  dom.terminal.style.transform = "scale(0.95)";
+  dom.finalPanel.style.display = "none";
+  dom.nextBtn.style.display = "none";
 
-  // Hacer reaparecer el botón de poesías de forma segura
-  document.getElementById("open-sidebar-btn").classList.remove("hidden-state");
+  // Restaurar visibilidad de ambos botones laterales
+  dom.sidebarPoemasBtn?.classList.remove("hidden-state");
+  dom.sidebarMusicBtn?.classList.remove("hidden-state");
 
-  // Volver a mostrar la bienvenida
-  const welcome = document.getElementById("welcome-screen");
-  welcome.style.display = "flex";
+  dom.welcome.style.display = "flex";
   setTimeout(() => {
-    welcome.style.opacity = "1";
-    welcome.style.transform = "translateY(0)";
+    dom.welcome.style.opacity = "1";
+    dom.welcome.style.transform = "translateY(0)";
   }, 50);
 
-  // Scroll arriba suave
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -174,52 +189,120 @@ function smoothScroll() {
   }, 100);
 }
 
-function toggleMusic() {
-  if (music.paused) {
-    music.play();
-    musicBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
-    musicBtn.classList.remove("muted");
-  } else {
-    music.pause();
-    musicBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
-    musicBtn.classList.add("muted");
+// ==========================================
+// SISTEMA DE AUDIO UNIFICADO
+// ==========================================
+function syncAudioUI(isPlaying) {
+  if (dom.musicToggleBtn) {
+    dom.musicToggleBtn.innerHTML = isPlaying
+      ? '<i class="fa-solid fa-volume-high"></i>'
+      : '<i class="fa-solid fa-volume-xmark"></i>';
+    dom.musicToggleBtn.classList.toggle("muted", !isPlaying);
+  }
+
+  if (dom.playerPlayBtn) {
+    dom.playerPlayBtn.innerHTML = isPlaying
+      ? '<i class="fa-solid fa-pause"></i>'
+      : '<i class="fa-solid fa-play"></i>';
   }
 }
 
-window.addEventListener("load", buildSpace);
+async function playAudioSafely() {
+  if (!dom.music) return;
+  try {
+    await dom.music.play();
+  } catch (err) {
+    console.warn("Reproducción bloqueada o pendiente de carga:", err);
+    syncAudioUI(false);
+  }
+}
 
+function toggleMusic() {
+  if (!dom.music) return;
+  if (dom.music.paused) {
+    playAudioSafely();
+  } else {
+    dom.music.pause();
+  }
+}
+
+async function initMusicCatalog() {
+  await fetchMusicas();
+
+  const savedSongUrl = localStorage.getItem("last_quantum_song_url");
+  const idx = state.playlist.findIndex((s) => s.url === savedSongUrl);
+
+  if (idx !== -1) {
+    setSong(idx, false);
+  } else if (state.playlist.length > 0) {
+    setSong(0, false);
+  } else {
+    dom.music.src = "./musica.mp3";
+    dom.songTitle.innerText = "Archivo Local Original";
+  }
+}
+
+function setSong(index, autoPlay = true) {
+  if (index < 0 || index >= state.playlist.length) return;
+  state.currentSongIndex = index;
+
+  const song = state.playlist[index];
+  dom.music.src = song.url;
+  dom.songTitle.innerText = song.titulo;
+
+  localStorage.setItem("last_quantum_song_url", song.url);
+  localStorage.setItem("last_quantum_song_title", song.titulo);
+
+  if (autoPlay) {
+    playAudioSafely();
+  }
+}
+
+function nextSong() {
+  if (state.playlist.length === 0) return;
+  const nextIdx = (state.currentSongIndex + 1) % state.playlist.length;
+  setSong(nextIdx, !dom.music.paused);
+}
+
+function prevSong() {
+  if (state.playlist.length === 0) return;
+  const prevIdx =
+    (state.currentSongIndex - 1 + state.playlist.length) %
+    state.playlist.length;
+  setSong(prevIdx, !dom.music.paused);
+}
+
+// ==========================================
+// SIDEBAR DE POEMAS Y MODAL
+// ==========================================
 function toggleSidebar(open) {
   const sidebar = document.getElementById("sidebar-poemas");
+  if (!sidebar) return;
+
   if (open) {
     sidebar.classList.add("active");
-    if (!poemasCargados) {
-      fetchPoemas();
-    }
+    if (!state.poemasCargados) fetchPoemas();
   } else {
     sidebar.classList.remove("active");
   }
 }
 
-// Traer poemas desde Supabase
 async function fetchPoemas() {
   const container = document.getElementById("cards-container");
-
   try {
     const response = await fetch(`${API_URL}/poemas`);
-    if (!response.ok) {
-      throw new Error(`Error HTTP: ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
 
     const result = await response.json();
     const poemas = result.data || [];
 
-    if (!poemas || poemas.length === 0) {
+    if (poemas.length === 0) {
       container.innerHTML =
         '<p class="loading-text">Aún no hay poemas guardados por el sistema.</p>';
       return;
     }
 
-    container.innerHTML = ""; // Limpiar texto de carga
+    container.innerHTML = "";
     poemas.forEach((poema) => {
       const card = document.createElement("div");
       card.classList.add("poem-card");
@@ -232,7 +315,7 @@ async function fetchPoemas() {
       container.appendChild(card);
     });
 
-    poemasCargados = true;
+    state.poemasCargados = true;
   } catch (error) {
     console.error("Error cargando poemas:", error);
     container.innerHTML =
@@ -240,7 +323,6 @@ async function fetchPoemas() {
   }
 }
 
-// Abrir Bloc de Notas con el poema seleccionado
 function openNotebook(titulo, contenido) {
   document.getElementById("notebook-title").innerText = titulo;
   document.getElementById("notebook-content").innerText = contenido;
@@ -251,38 +333,16 @@ function closeNotebook() {
   document.getElementById("notebook-modal").style.display = "none";
 }
 
-// Cargar la última canción guardada o el catálogo al iniciar la interfaz
-window.addEventListener("DOMContentLoaded", async () => {
-  // Intentar inicializar el catálogo musical de inmediato
-  await fetchMusicas();
-
-  // Recuperar última canción reproducida del localStorage si existe
-  const savedSongUrl = localStorage.getItem("last_quantum_song_url");
-  const savedSongTitle = localStorage.getItem("last_quantum_song_title");
-
-  if (savedSongUrl && playlist.length > 0) {
-    music.src = savedSongUrl;
-    document.getElementById("current-song-title").innerText = savedSongTitle;
-    // Sincronizar el index
-    const idx = playlist.findIndex((s) => s.url === savedSongUrl);
-    if (idx !== -1) currentSongIndex = idx;
-  } else if (playlist.length > 0) {
-    // Por defecto, la más nueva (primera en la lista)
-    setSong(0, false);
-  } else {
-    // Respaldo por si la base de datos está vacía
-    music.src = "./musica.mp3";
-    document.getElementById("current-song-title").innerText =
-      "Archivo Local Original";
-  }
-});
-
-// Abrir/Cerrar Sidebar Musical
+// ==========================================
+// SIDEBAR DE MÚSICA Y SUBIDA
+// ==========================================
 function toggleMusicSidebar(open) {
   const sidebar = document.getElementById("sidebar-musica");
+  if (!sidebar) return;
+
   if (open) {
     sidebar.classList.add("active");
-    if (!musicasCargadas) fetchMusicas();
+    if (!state.musicasCargadas) fetchMusicas();
   } else {
     sidebar.classList.remove("active");
   }
@@ -290,42 +350,47 @@ function toggleMusicSidebar(open) {
 
 function toggleUploadForm(show) {
   const form = document.getElementById("upload-section");
-  form.style.display = show ? "block" : "none";
+  if (form) form.style.display = show ? "block" : "none";
 }
 
-// Traer Canciones desde Supabase (Nuevas primero)
 async function fetchMusicas() {
   const container = document.getElementById("music-cards-container");
   try {
     const response = await fetch(`${API_URL}/musicas`);
-
     if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
 
     const result = await response.json();
     const musicas = result.data || [];
 
-    if (!musicas || musicas.length === 0) {
+    if (musicas.length === 0) {
       container.innerHTML =
         '<p class="loading-text">No hay frecuencias en el catálogo.</p>';
       return;
     }
 
-    playlist = musicas; // Guardar en el array global
+    state.playlist = musicas;
     container.innerHTML = "";
 
     musicas.forEach((musica, index) => {
       const card = document.createElement("div");
-      card.classList.add("poem-card"); // Reutilizamos clase de estética limpia
+      card.classList.add("poem-card");
 
       const h3 = document.createElement("h3");
-      h3.innerHTML = `<i class="fa-solid fa-music" style="color:var(--yellow-primary); margin-right:10px;"></i> ${musica.titulo}`;
+      const icon = document.createElement("i");
+      icon.className = "fa-solid fa-music";
+      icon.style.color = "var(--yellow-primary)";
+      icon.style.marginRight = "10px";
+
+      // Evita XSS usando textContent en lugar de innerHTML
+      h3.appendChild(icon);
+      h3.appendChild(document.createTextNode(musica.titulo));
       card.appendChild(h3);
 
       card.onclick = () => setSong(index, true);
       container.appendChild(card);
     });
 
-    musicasCargadas = true;
+    state.musicasCargadas = true;
   } catch (error) {
     console.error("Error sintonizando catálogo:", error);
     container.innerHTML =
@@ -333,58 +398,12 @@ async function fetchMusicas() {
   }
 }
 
-// Cambiar de canción activamente
-function setSong(index, autoPlay = true) {
-  if (index < 0 || index >= playlist.length) return;
-  currentSongIndex = index;
-
-  const song = playlist[currentSongIndex];
-  music.src = song.url;
-  document.getElementById("current-song-title").innerText = song.titulo;
-
-  // Persistencia: Guardar la elección para cuando se recargue la página
-  localStorage.setItem("last_quantum_song_url", song.url);
-  localStorage.setItem("last_quantum_song_title", song.titulo);
-
-  if (autoPlay) {
-    music.play();
-    updatePlayerUI(true);
-  }
-}
-
-// Controles del reproductor integrado
-function nextSong() {
-  let nextIdx = currentSongIndex + 1;
-  if (nextIdx >= playlist.length) nextIdx = 0; // Bucle
-  setSong(nextIdx, !music.paused);
-}
-
-function prevSong() {
-  let prevIdx = currentSongIndex - 1;
-  if (prevIdx < 0) prevIdx = playlist.length - 1;
-  setSong(prevIdx, !music.paused);
-}
-
-// Sobreescribir o acoplar a tu función toggleMusic vieja para actualizar íconos del reproductor nuevo
-const originalToggleMusic = toggleMusic;
-toggleMusic = function () {
-  originalToggleMusic();
-  updatePlayerUI(!music.paused);
-};
-
-function updatePlayerUI(isPlaying) {
-  const playBtn = document.getElementById("player-play-btn");
-  if (isPlaying) {
-    playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-  } else {
-    playBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-  }
-}
-
-// Subir canción a Supabase Storage y registrarla en la base de datos
 async function uploadSong() {
+  if (state.isUploading) return;
+
   const titleInput = document.getElementById("song-title-input");
   const fileInput = document.getElementById("song-file-input");
+  const uploadBtn = document.querySelector("#upload-section .action-btn");
 
   const titulo = titleInput.value.trim();
   const file = fileInput.files[0];
@@ -393,6 +412,11 @@ async function uploadSong() {
     alert("Por favor, introduce un título y selecciona un archivo de audio.");
     return;
   }
+
+  state.isUploading = true;
+  const originalBtnText = uploadBtn.innerText;
+  uploadBtn.disabled = true;
+  uploadBtn.innerText = "Transmitiendo a la órbita...";
 
   try {
     const formData = new FormData();
@@ -404,18 +428,23 @@ async function uploadSong() {
       body: formData,
     });
 
-    if (!response.ok) {
-      throw new Error(`Error HTTP: ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+
     titleInput.value = "";
     fileInput.value = "";
     toggleUploadForm(false);
     alert("¡Pista enviada a la constelación con éxito!");
 
     await fetchMusicas();
-    setSong(0, true);
+    // Selecciona la canción recién subida (última si el backend ordena por inserción, o 0 si es descendente)
+    const newIndex = state.playlist.findIndex((s) => s.titulo === titulo);
+    setSong(newIndex !== -1 ? newIndex : 0, true);
   } catch (error) {
     console.error("Error en la subida cuántica:", error);
     alert("Hubo un error al procesar el archivo de audio.");
+  } finally {
+    state.isUploading = false;
+    uploadBtn.disabled = false;
+    uploadBtn.innerText = originalBtnText;
   }
 }
