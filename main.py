@@ -25,7 +25,7 @@ class respuestasEntrantes(BaseModel):
     respuesta: str
 
 
-origins = ["https://soydanielc.github.io/Mi-pensares"]
+origins = ["https://soydanielc.github.io/Mi-pensares/"]
 
 app.add_middleware(
     CORSMiddleware,
