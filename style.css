@@ -3,10 +3,72 @@
 :root {
     --yellow-primary: #FFD700;
     --yellow-glow: #FFE14D;
+    --accent-rgb: 255, 215, 0;
     --bg-dark: #06070d;
+    --bg-radial-inner: rgba(20, 20, 35, 0.45);
     --card-bg: rgba(15, 17, 28, 0.85);
+    --sidebar-bg: rgba(6, 7, 13, 0.82);
+    --player-gradient-inner: #101224;
     --text-light: #f0f2f5;
     --text-muted: #a0a5b5;
+}
+
+/* ==========================================
+   PALETAS ESTELARES
+   ========================================== */
+:root[data-palette="nebula-violeta"] {
+    --yellow-primary: #c084fc;
+    --yellow-glow: #e9d5ff;
+    --accent-rgb: 192, 132, 252;
+    --bg-dark: #080512;
+    --bg-radial-inner: rgba(48, 18, 82, 0.45);
+    --card-bg: rgba(19, 12, 34, 0.86);
+    --sidebar-bg: rgba(8, 5, 18, 0.85);
+    --player-gradient-inner: #1c1036;
+}
+
+:root[data-palette="supernova-cian"] {
+    --yellow-primary: #38bdf8;
+    --yellow-glow: #bae6fd;
+    --accent-rgb: 56, 189, 248;
+    --bg-dark: #040b12;
+    --bg-radial-inner: rgba(10, 52, 78, 0.45);
+    --card-bg: rgba(10, 22, 34, 0.86);
+    --sidebar-bg: rgba(4, 11, 18, 0.85);
+    --player-gradient-inner: #0b2338;
+}
+
+:root[data-palette="gigante-roja"] {
+    --yellow-primary: #fb7185;
+    --yellow-glow: #fecdd3;
+    --accent-rgb: 251, 113, 133;
+    --bg-dark: #100508;
+    --bg-radial-inner: rgba(76, 16, 32, 0.42);
+    --card-bg: rgba(28, 10, 16, 0.86);
+    --sidebar-bg: rgba(16, 5, 8, 0.85);
+    --player-gradient-inner: #2e0d18;
+}
+
+:root[data-palette="aurora-esmeralda"] {
+    --yellow-primary: #34d399;
+    --yellow-glow: #a7f3d0;
+    --accent-rgb: 52, 211, 153;
+    --bg-dark: #040e0b;
+    --bg-radial-inner: rgba(12, 62, 46, 0.42);
+    --card-bg: rgba(9, 24, 19, 0.86);
+    --sidebar-bg: rgba(4, 14, 11, 0.85);
+    --player-gradient-inner: #0b2920;
+}
+
+:root[data-palette="luz-luna"] {
+    --yellow-primary: #cbd5e1;
+    --yellow-glow: #f8fafc;
+    --accent-rgb: 203, 213, 225;
+    --bg-dark: #07090e;
+    --bg-radial-inner: rgba(36, 44, 62, 0.45);
+    --card-bg: rgba(16, 20, 30, 0.86);
+    --sidebar-bg: rgba(7, 9, 14, 0.85);
+    --player-gradient-inner: #182032;
 }
 
 * {
@@ -27,6 +89,7 @@ body {
     justify-content: center;
     align-items: center;
     padding: 40px 20px;
+    transition: background-color 0.45s ease;
 }
 
 /* Espacio de Estrellas de Fondo */
@@ -38,7 +101,8 @@ body {
     height: 100%;
     z-index: 1;
     pointer-events: none;
-    background: radial-gradient(circle at center, rgba(20, 20, 35, 0.4) 0%, rgba(6, 7, 13, 1) 80%);
+    background: radial-gradient(circle at center, var(--bg-radial-inner) 0%, var(--bg-dark) 80%);
+    transition: background 0.45s ease;
 }
 
 .star {
@@ -67,12 +131,12 @@ body {
     border: none;
     border-radius: 50%;
     background: rgba(18, 18, 28, 0.55);
-    color: #ffd86b;
+    color: var(--yellow-glow);
     font-size: 20px;
     backdrop-filter: blur(12px);
     cursor: pointer;
     z-index: 9999;
-    transition: background 0.25s ease, box-shadow 0.25s ease, opacity 0.5s ease, transform 0.3s ease;
+    transition: background 0.25s ease, box-shadow 0.25s ease, opacity 0.5s ease, transform 0.3s ease, color 0.3s ease;
     opacity: 0;
     pointer-events: none;
     transform: scale(0.5);
@@ -87,7 +151,7 @@ body {
 #music-toggle:hover {
     transform: scale(1.08);
     background: rgba(30, 30, 50, 0.8);
-    box-shadow: 0 0 18px rgba(255, 216, 107, 0.5);
+    box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.5);
 }
 
 #music-toggle.muted {
@@ -113,7 +177,7 @@ body {
     width: 180px;
     height: 180px;
     margin-bottom: 30px;
-    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.5));
+    filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.5));
 }
 
 .pulse-line {
@@ -121,6 +185,7 @@ body {
     stroke-dasharray: 100;
     animation: drawLine 4s infinite ease-in-out alternate;
     opacity: 0.7;
+    transition: stroke 0.4s ease;
 }
 
 .star-node {
@@ -132,6 +197,7 @@ body {
 
 .star-node.y-node {
     fill: var(--yellow-glow);
+    transition: fill 0.4s ease;
 }
 
 @keyframes drawLine {
@@ -160,6 +226,7 @@ body {
     font-size: 0.95rem;
     letter-spacing: 2px;
     margin-bottom: 25px;
+    transition: color 0.3s ease;
 }
 
 .desc-estelar {
@@ -182,13 +249,13 @@ body {
     cursor: pointer;
     border-radius: 4px;
     transition: all 0.3s ease;
-    box-shadow: 0 0 15px rgba(255, 215, 0, 0.1);
+    box-shadow: 0 0 15px rgba(var(--accent-rgb), 0.12);
 }
 
 .primary-btn:hover {
     background: var(--yellow-primary);
     color: #000;
-    box-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+    box-shadow: 0 0 25px rgba(var(--accent-rgb), 0.45);
 }
 
 /* INTERFAZ DE LA BITÁCORA */
@@ -198,14 +265,14 @@ body {
     width: 100%;
     max-width: 650px;
     background: var(--card-bg);
-    border: 1px solid rgba(255, 215, 0, 0.15);
+    border: 1px solid rgba(var(--accent-rgb), 0.18);
     border-radius: 16px;
     padding: 30px;
     backdrop-filter: blur(12px);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     opacity: 0;
     transform: scale(0.95);
-    transition: opacity 0.6s ease, transform 0.6s ease;
+    transition: opacity 0.6s ease, transform 0.6s ease, background 0.4s ease, border-color 0.4s ease;
     display: none;
 }
 
@@ -214,7 +281,7 @@ body {
     color: var(--yellow-primary);
     font-size: 0.9rem;
     margin-bottom: 25px;
-    border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+    border-bottom: 1px solid rgba(var(--accent-rgb), 0.18);
     padding-bottom: 10px;
     display: flex;
     justify-content: space-between;
@@ -259,7 +326,7 @@ body {
     font-size: 0.95rem;
     display: none;
     margin: 20px auto 0 auto;
-    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    box-shadow: 0 4px 15px rgba(var(--accent-rgb), 0.3);
     transition: all 0.3s ease;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -281,7 +348,7 @@ body {
 .final-envelope {
     display: none;
     animation: fadeIn 1s forwards;
-    border-top: 1px dashed rgba(255, 215, 0, 0.2);
+    border-top: 1px dashed rgba(var(--accent-rgb), 0.25);
     padding-top: 25px;
     margin-top: 25px;
 }
@@ -306,9 +373,10 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* BOTONES FLOTANTES DE SIDEBARS (POESÍA Y MÚSICA) */
+/* BOTONES FLOTANTES DE SIDEBARS (POESÍA, MÚSICA Y PALETAS) */
 #open-sidebar-btn,
-#open-music-btn {
+#open-music-btn,
+#open-palette-btn {
     position: fixed;
     left: 20px;
     background: rgba(18, 18, 28, 0.65);
@@ -321,7 +389,7 @@ body {
     z-index: 999;
     backdrop-filter: blur(8px);
     opacity: 1;
-    transition: opacity 0.5s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    transition: opacity 0.5s ease, transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
 #open-sidebar-btn {
@@ -332,15 +400,21 @@ body {
     bottom: 85px;
 }
 
+#open-palette-btn {
+    bottom: 150px;
+}
+
 #open-sidebar-btn:hover,
-#open-music-btn:hover {
+#open-music-btn:hover,
+#open-palette-btn:hover {
     box-shadow: 0 0 15px var(--yellow-primary);
     transform: scale(1.05);
 }
 
-/* Clase utilitaria unificada para ocultar ambos botones laterales al leer */
+/* Clase utilitaria unificada para ocultar los botones laterales al leer */
 #open-sidebar-btn.hidden-state,
-#open-music-btn.hidden-state {
+#open-music-btn.hidden-state,
+#open-palette-btn.hidden-state {
     opacity: 0 !important;
     pointer-events: none !important;
 }
@@ -362,8 +436,8 @@ body {
 }
 
 .return-btn:hover {
-    background: rgba(255, 215, 0, 0.1);
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+    background: rgba(var(--accent-rgb), 0.12);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.25);
 }
 
 /* SIDEBAR LATERAL IZQUIERDO */
@@ -374,12 +448,12 @@ body {
     width: 100%;
     max-width: 400px;
     height: 100%;
-    background: rgba(6, 7, 13, 0.78);
+    background: var(--sidebar-bg);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-right: 1px solid rgba(255, 215, 0, 0.15);
+    border-right: 1px solid rgba(var(--accent-rgb), 0.18);
     z-index: 10000;
-    transition: left 0.4s cubic-bezier(0.1, 0.7, 0.1, 1);
+    transition: left 0.4s cubic-bezier(0.1, 0.7, 0.1, 1), background 0.4s ease, border-color 0.4s ease;
     padding: 40px 25px;
     overflow-y: auto;
 }
@@ -427,7 +501,7 @@ body {
     margin-bottom: 30px;
 }
 
-/* TARJETAS DE POEMAS Y CANCIONES */
+/* TARJETAS DE POEMAS, CANCIONES Y PALETAS */
 .cards-grid {
     display: flex;
     flex-direction: column;
@@ -436,7 +510,7 @@ body {
 
 .poem-card {
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 215, 0, 0.1);
+    border: 1px solid rgba(var(--accent-rgb), 0.14);
     padding: 15px;
     border-radius: 8px;
     cursor: pointer;
@@ -444,15 +518,47 @@ body {
 }
 
 .poem-card:hover {
-    background: rgba(255, 215, 0, 0.05);
+    background: rgba(var(--accent-rgb), 0.07);
     border-color: var(--yellow-primary);
     transform: translateX(5px);
+}
+
+.poem-card.active-palette-card {
+    background: rgba(var(--accent-rgb), 0.14);
+    border-color: var(--yellow-primary);
+    box-shadow: 0 0 15px rgba(var(--accent-rgb), 0.18);
 }
 
 .poem-card h3 {
     font-size: 1rem;
     color: #fff;
     font-weight: 400;
+}
+
+.palette-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.palette-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.palette-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.palette-card-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.4;
 }
 
 /* MODAL BLOC DE NOTAS */
@@ -482,7 +588,7 @@ body {
     color: #2c3e50;
     border-radius: 4px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    border-left: 3px solid #FFD700;
+    border-left: 3px solid var(--yellow-primary);
     padding: 30px;
     max-height: 90vh;
     overflow-y: auto;
@@ -514,13 +620,14 @@ body {
 /* TARJETA DEL REPRODUCTOR */
 .player-card {
     position: relative;
-    background: radial-gradient(circle at center, #101224 0%, #06070d 100%);
+    background: radial-gradient(circle at center, var(--player-gradient-inner) 0%, var(--bg-dark) 100%);
     border: 1px solid var(--yellow-primary);
     border-radius: 12px;
     padding: 20px;
     margin-top: 20px;
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.15);
+    box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.18);
     overflow: hidden;
+    transition: background 0.4s ease, border-color 0.4s ease;
 }
 
 .player-stars {
@@ -565,7 +672,8 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 25px;
+    flex-wrap: wrap;
+    gap: 18px;
     position: relative;
     z-index: 2;
 }
@@ -593,7 +701,8 @@ body {
 /* RESPONSIVIDAD PARA DISPOSITIVOS MÓVILES */
 @media (max-width: 768px) {
     #open-sidebar-btn,
-    #open-music-btn {
+    #open-music-btn,
+    #open-palette-btn {
         left: 20px;
         bottom: auto;
         padding: 10px 16px;
@@ -606,6 +715,10 @@ body {
 
     #open-music-btn {
         top: 72px;
+    }
+
+    #open-palette-btn {
+        top: 124px;
     }
 
     .terminal-container {
@@ -643,7 +756,7 @@ body {
     flex: 1;
     height: 6px;
     border-radius: 999px;
-    background: rgba(255, 215, 0, 0.18);
+    background: rgba(var(--accent-rgb), 0.2);
     outline: none;
     cursor: pointer;
 }
@@ -655,7 +768,7 @@ body {
     height: 14px;
     border-radius: 50%;
     background: var(--yellow-primary);
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.85);
     cursor: pointer;
     transition: transform 0.15s ease;
 }
@@ -670,13 +783,8 @@ body {
     border: none;
     border-radius: 50%;
     background: var(--yellow-primary);
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.85);
     cursor: pointer;
-}
-
-.player-controls {
-    flex-wrap: wrap;
-    gap: 18px;
 }
 
 .mode-toggle-btn {
@@ -685,31 +793,31 @@ body {
     gap: 6px;
     padding: 6px 12px !important;
     border-radius: 999px;
-    border: 1px solid rgba(255, 215, 0, 0.35) !important;
-    background: rgba(255, 215, 0, 0.06) !important;
+    border: 1px solid rgba(var(--accent-rgb), 0.35) !important;
+    background: rgba(var(--accent-rgb), 0.08) !important;
     font-family: 'Share Tech Mono', monospace;
     font-size: 0.78rem !important;
     color: var(--yellow-primary) !important;
 }
 
 .mode-toggle-btn:hover {
-    background: rgba(255, 215, 0, 0.16) !important;
-    box-shadow: 0 0 12px rgba(255, 215, 0, 0.25);
+    background: rgba(var(--accent-rgb), 0.18) !important;
+    box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.28);
 }
 
 .mode-toggle-btn.is-shuffle {
     border-color: var(--yellow-glow) !important;
-    background: rgba(255, 215, 0, 0.18) !important;
+    background: rgba(var(--accent-rgb), 0.22) !important;
     color: #fff !important;
 }
 
 /* FORMULARIO DE SUBIDA Y BOTÓN "SELECCIONAR ARCHIVO" */
 .upload-box {
     margin-top: 15px;
-    background: rgba(15, 17, 28, 0.72);
+    background: var(--card-bg);
     padding: 16px;
     border-radius: 10px;
-    border: 1px dashed rgba(255, 215, 0, 0.45);
+    border: 1px dashed rgba(var(--accent-rgb), 0.45);
     backdrop-filter: blur(8px);
 }
 
@@ -717,7 +825,7 @@ body {
     width: 100%;
     padding: 10px 12px;
     background: rgba(6, 7, 13, 0.85);
-    border: 1px solid rgba(255, 215, 0, 0.3);
+    border: 1px solid rgba(var(--accent-rgb), 0.32);
     color: #fff;
     margin-bottom: 12px;
     border-radius: 6px;
@@ -729,7 +837,7 @@ body {
 
 .song-title-input:focus {
     border-color: var(--yellow-primary);
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.25);
 }
 
 .sr-only-file {
@@ -753,8 +861,8 @@ body {
     padding: 11px 14px;
     margin-bottom: 14px;
     border-radius: 6px;
-    border: 1px solid rgba(255, 215, 0, 0.45);
-    background: linear-gradient(135deg, rgba(255, 215, 0, 0.12), rgba(18, 20, 36, 0.85));
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.14), rgba(18, 20, 36, 0.85));
     color: var(--yellow-glow);
     font-family: 'Share Tech Mono', monospace;
     font-size: 0.85rem;
@@ -765,8 +873,8 @@ body {
 
 .custom-file-btn:hover {
     border-color: var(--yellow-primary);
-    background: rgba(255, 215, 0, 0.2);
-    box-shadow: 0 0 14px rgba(255, 215, 0, 0.25);
+    background: rgba(var(--accent-rgb), 0.22);
+    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.28);
     transform: translateY(-1px);
 }
 
@@ -809,9 +917,9 @@ body {
     width: 100%;
     padding: 28px 24px;
     border-radius: 16px;
-    background: rgba(14, 17, 30, 0.82);
-    border: 1px solid rgba(255, 215, 0, 0.4);
-    box-shadow: 0 0 35px rgba(255, 215, 0, 0.18), inset 0 0 20px rgba(255, 255, 255, 0.04);
+    background: var(--card-bg);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    box-shadow: 0 0 35px rgba(var(--accent-rgb), 0.22), inset 0 0 20px rgba(255, 255, 255, 0.04);
     text-align: center;
 }
 

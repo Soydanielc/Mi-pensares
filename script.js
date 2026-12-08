@@ -1,4 +1,57 @@
 const API_URL = "https://mi-pensares.onrender.com";
+const PALETTE_STORAGE_KEY = "quantum_stellar_palette";
+
+// Catálogo de paletas estelares
+const STELLAR_PALETTES = [
+  {
+    id: "sol-estelar",
+    nombre: "Sol Estelar",
+    descripcion: "Oro cósmico clásico y vacío profundo.",
+    primary: "#FFD700",
+    glow: "#FFE14D",
+    bg: "#06070d",
+  },
+  {
+    id: "nebula-violeta",
+    nombre: "Nébula Violeta",
+    descripcion: "Amatista orbital y polvo de galaxia.",
+    primary: "#c084fc",
+    glow: "#e9d5ff",
+    bg: "#080512",
+  },
+  {
+    id: "supernova-cian",
+    nombre: "Supernova Cian",
+    descripcion: "Destello azul eléctrico de alta energía.",
+    primary: "#38bdf8",
+    glow: "#bae6fd",
+    bg: "#040b12",
+  },
+  {
+    id: "gigante-roja",
+    nombre: "Gigante Roja",
+    descripcion: "Carmesí estelar en fase expansiva.",
+    primary: "#fb7185",
+    glow: "#fecdd3",
+    bg: "#100508",
+  },
+  {
+    id: "aurora-esmeralda",
+    nombre: "Aurora Esmeralda",
+    descripcion: "Viento solar verde sobre horizonte oscuro.",
+    primary: "#34d399",
+    glow: "#a7f3d0",
+    bg: "#040e0b",
+  },
+  {
+    id: "luz-luna",
+    nombre: "Luz de Luna",
+    descripcion: "Plata sideral y serenidad nocturna.",
+    primary: "#cbd5e1",
+    glow: "#f8fafc",
+    bg: "#07090e",
+  },
+];
 
 // Contenido de la bitácora
 const paragraphs = [
@@ -24,6 +77,7 @@ const state = {
   isShuffle: false,
   shuffleQueue: [],
   isSeeking: false,
+  currentPalette: STELLAR_PALETTES[0].id,
 };
 
 // Referencias al DOM
@@ -39,6 +93,7 @@ const dom = {
   finalPanel: document.getElementById("final-panel"),
   sidebarPoemasBtn: document.getElementById("open-sidebar-btn"),
   sidebarMusicBtn: document.getElementById("open-music-btn"),
+  sidebarPaletteBtn: document.getElementById("open-palette-btn"),
   progressSlider: document.getElementById("song-progress"),
   currentTimeEl: document.getElementById("current-time"),
   totalDurationEl: document.getElementById("total-duration"),
@@ -52,10 +107,8 @@ const dom = {
 // ==========================================
 // INICIALIZACIÓN UNIFICADA
 // ==========================================
-// ==========================================
-// INICIALIZACIÓN UNIFICADA
-// ==========================================
 window.addEventListener("DOMContentLoaded", async () => {
+  initStellarPalette();
   buildSpace();
 
   if (dom.music) {
@@ -110,6 +163,97 @@ window.addEventListener("DOMContentLoaded", async () => {
     });
   }
 });
+
+// ==========================================
+// SISTEMA DE PALETAS ESTELARES PERSISTENTE
+// ==========================================
+function initStellarPalette() {
+  let savedPaletteId = STELLAR_PALETTES[0].id;
+  try {
+    const stored = localStorage.getItem(PALETTE_STORAGE_KEY);
+    if (stored && STELLAR_PALETTES.some((p) => p.id === stored)) {
+      savedPaletteId = stored;
+    }
+  } catch (err) {
+    console.warn("No se pudo leer la paleta desde localStorage:", err);
+  }
+  applyStellarPalette(savedPaletteId, false);
+}
+
+function applyStellarPalette(paletteId, persist = true) {
+  const selected =
+    STELLAR_PALETTES.find((p) => p.id === paletteId) || STELLAR_PALETTES[0];
+
+  state.currentPalette = selected.id;
+  document.documentElement.setAttribute("data-palette", selected.id);
+
+  if (persist) {
+    try {
+      localStorage.setItem(PALETTE_STORAGE_KEY, selected.id);
+    } catch (err) {
+      console.warn("No se pudo guardar la paleta en localStorage:", err);
+    }
+  }
+
+  renderPaletteCards(selected.id);
+}
+
+function togglePaletteSidebar(open) {
+  const sidebar = document.getElementById("sidebar-paletas");
+  if (!sidebar) return;
+
+  if (open) {
+    sidebar.classList.add("active");
+    renderPaletteCards(state.currentPalette);
+  } else {
+    sidebar.classList.remove("active");
+  }
+}
+
+function renderPaletteCards(activeId) {
+  const container = document.getElementById("palette-cards-container");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  STELLAR_PALETTES.forEach((palette) => {
+    const isActive = palette.id === activeId;
+
+    const card = document.createElement("div");
+    card.classList.add("poem-card");
+    if (isActive) {
+      card.classList.add("active-palette-card");
+    }
+
+    const header = document.createElement("div");
+    header.className = "palette-card-header";
+
+    const title = document.createElement("h3");
+    title.textContent = isActive ? `✦ ${palette.nombre}` : palette.nombre;
+
+    const swatches = document.createElement("span");
+    swatches.className = "palette-swatches";
+
+    [palette.primary, palette.glow, palette.bg].forEach((hex) => {
+      const dot = document.createElement("span");
+      dot.className = "palette-dot";
+      dot.style.backgroundColor = hex;
+      swatches.appendChild(dot);
+    });
+
+    const desc = document.createElement("p");
+    desc.className = "palette-card-desc";
+    desc.textContent = palette.descripcion;
+
+    header.appendChild(title);
+    header.appendChild(swatches);
+    card.appendChild(header);
+    card.appendChild(desc);
+
+    card.onclick = () => applyStellarPalette(palette.id, true);
+    container.appendChild(card);
+  });
+}
 
 // ==========================================
 // PROGRESO, MODO ALEATORIO Y BLOQUEO DE SUBIDA
@@ -172,35 +316,6 @@ function togglePlayMode() {
   }
 }
 
-function nextSong() {
-  if (state.playlist.length === 0) return;
-  const shouldPlay = !dom.music.paused;
-
-  if (state.isShuffle) {
-    if (state.playlist.length === 1) {
-      setSong(0, shouldPlay);
-      return;
-    }
-    if (state.shuffleQueue.length === 0) {
-      refillShuffleQueue(state.currentSongIndex);
-    }
-    const nextIdx = state.shuffleQueue.shift();
-    setSong(nextIdx, shouldPlay);
-    return;
-  }
-
-  const nextIdx = (state.currentSongIndex + 1) % state.playlist.length;
-  setSong(nextIdx, shouldPlay);
-}
-
-function prevSong() {
-  if (state.playlist.length === 0) return;
-  const prevIdx =
-    (state.currentSongIndex - 1 + state.playlist.length) %
-    state.playlist.length;
-  setSong(prevIdx, !dom.music.paused);
-}
-
 function setUploadOverlay(active) {
   if (!dom.uploadOverlay) return;
   dom.uploadOverlay.classList.toggle("active", active);
@@ -242,7 +357,6 @@ function typeParagraph() {
   const text = paragraphs[state.currentParagraphIndex];
 
   if (state.charIndex < text.length) {
-    // Usar textNode evita destruir y re-renderizar el DOM en cada letra
     state.currentTextNode.nodeValue += text.charAt(state.charIndex);
     state.charIndex++;
     setTimeout(typeParagraph, 22);
@@ -294,6 +408,7 @@ function startExperience() {
   dom.musicToggleBtn?.classList.remove("hidden");
   dom.sidebarPoemasBtn?.classList.add("hidden-state");
   dom.sidebarMusicBtn?.classList.add("hidden-state");
+  dom.sidebarPaletteBtn?.classList.add("hidden-state");
 
   dom.welcome.style.opacity = "0";
   dom.welcome.style.transform = "translateY(-20px)";
@@ -322,9 +437,10 @@ function resetExperience() {
   dom.finalPanel.style.display = "none";
   dom.nextBtn.style.display = "none";
 
-  // Restaurar visibilidad de ambos botones laterales
+  // Restaurar visibilidad de los botones laterales
   dom.sidebarPoemasBtn?.classList.remove("hidden-state");
   dom.sidebarMusicBtn?.classList.remove("hidden-state");
+  dom.sidebarPaletteBtn?.classList.remove("hidden-state");
 
   dom.welcome.style.display = "flex";
   setTimeout(() => {
@@ -548,7 +664,6 @@ async function fetchMusicas() {
       icon.style.color = "var(--yellow-primary)";
       icon.style.marginRight = "10px";
 
-      // Evita XSS usando textContent en lugar de innerHTML
       h3.appendChild(icon);
       h3.appendChild(document.createTextNode(musica.titulo));
       card.appendChild(h3);

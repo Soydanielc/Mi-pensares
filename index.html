@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Diario Oculto Estelar</title>
     <link rel="icon" type="image/png" href="favicon.png" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("quantum_stellar_palette");
+          if (saved) {
+            document.documentElement.setAttribute("data-palette", saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
@@ -94,10 +104,32 @@
       </div>
     </div>
 
-    <button id="open-sidebar-btn" onclick="toggleSidebar(true)">
+    <!-- Botones flotantes laterales izquierdos -->
+    <button
+      id="open-sidebar-btn"
+      onclick="toggleSidebar(true)"
+      title="Constelación Literaria"
+    >
       <i class="fa-solid fa-feather-pointed"></i>
     </button>
 
+    <button
+      id="open-music-btn"
+      onclick="toggleMusicSidebar(true)"
+      title="Sintonía Espacial"
+    >
+      <i class="fa-solid fa-satellite-dish"></i>
+    </button>
+
+    <button
+      id="open-palette-btn"
+      onclick="togglePaletteSidebar(true)"
+      title="Paletas Estelares"
+    >
+      <i class="fa-solid fa-palette"></i>
+    </button>
+
+    <!-- Sidebar de Poemas -->
     <div id="sidebar-poemas" class="sidebar">
       <button class="close-btn" onclick="toggleSidebar(false)">&times;</button>
 
@@ -115,6 +147,7 @@
       </div>
     </div>
 
+    <!-- Modal Bloc de Notas -->
     <div id="notebook-modal" class="modal">
       <div class="notebook-container">
         <button class="close-notebook" onclick="closeNotebook()">
@@ -129,10 +162,7 @@
 
     <audio id="bg-music" preload="auto"></audio>
 
-    <button id="open-music-btn" onclick="toggleMusicSidebar(true)">
-      <i class="fa-solid fa-satellite-dish"></i>
-    </button>
-
+    <!-- Sidebar de Música -->
     <div id="sidebar-musica" class="sidebar">
       <button class="close-btn" onclick="toggleMusicSidebar(false)">
         &times;
@@ -153,7 +183,6 @@
             <h3 id="current-song-title">Ninguna pista seleccionada</h3>
           </div>
 
-          <!-- Barra de progreso / adelantar o retroceder -->
           <div class="player-progress-wrap">
             <span id="current-time" class="time-label">0:00</span>
             <input
@@ -238,6 +267,23 @@
       </div>
     </div>
 
+    <!-- Sidebar de Paletas Estelares -->
+    <div id="sidebar-paletas" class="sidebar">
+      <button class="close-btn" onclick="togglePaletteSidebar(false)">
+        &times;
+      </button>
+
+      <div class="sidebar-content">
+        <h2 class="title-poesia">Paletas Estelares</h2>
+        <p class="desc-poesia">
+          Elige la frecuencia cromática del universo. Tu configuración quedará
+          guardada automáticamente aunque recargues o cierres la página.
+        </p>
+
+        <div id="palette-cards-container" class="cards-grid"></div>
+      </div>
+    </div>
+
     <!-- Pantalla / cristal de carga al subir a la órbita -->
     <div id="upload-overlay" class="upload-overlay" aria-hidden="true">
       <div class="upload-crystal-card">
@@ -267,7 +313,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
     <script src="script.js"></script>
   </body>
 </html>
