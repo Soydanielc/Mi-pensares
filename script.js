@@ -21,6 +21,9 @@ const state = {
   playlist: [],
   currentSongIndex: 0,
   isUploading: false,
+  isShuffle: false,
+  shuffleQueue: [],
+  isSeeking: false,
 };
 
 // Referencias al DOM
@@ -36,8 +39,19 @@ const dom = {
   finalPanel: document.getElementById("final-panel"),
   sidebarPoemasBtn: document.getElementById("open-sidebar-btn"),
   sidebarMusicBtn: document.getElementById("open-music-btn"),
+  progressSlider: document.getElementById("song-progress"),
+  currentTimeEl: document.getElementById("current-time"),
+  totalDurationEl: document.getElementById("total-duration"),
+  playModeBtn: document.getElementById("play-mode-btn"),
+  playModeLabel: document.getElementById("play-mode-label"),
+  fileInput: document.getElementById("song-file-input"),
+  fileChosenName: document.getElementById("file-chosen-name"),
+  uploadOverlay: document.getElementById("upload-overlay"),
 };
 
+// ==========================================
+// INICIALIZACIÓN UNIFICADA
+// ==========================================
 // ==========================================
 // INICIALIZACIÓN UNIFICADA
 // ==========================================
@@ -46,14 +60,152 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   if (dom.music) {
     dom.music.volume = 0.5;
-    // Sincronizar UI automáticamente ante cualquier cambio nativo del audio
     dom.music.addEventListener("play", () => syncAudioUI(true));
     dom.music.addEventListener("pause", () => syncAudioUI(false));
     dom.music.addEventListener("ended", nextSong);
+    dom.music.addEventListener("loadedmetadata", updateProgressUI);
+    dom.music.addEventListener("timeupdate", updateProgressUI);
   }
 
   await initMusicCatalog();
+
+  const savedShuffle = localStorage.getItem("quantum_play_shuffle") === "true";
+  applyPlayModeUI(savedShuffle);
+  if (savedShuffle && state.playlist.length > 0) {
+    refillShuffleQueue(state.currentSongIndex);
+  }
+
+  if (dom.progressSlider) {
+    dom.progressSlider.addEventListener("input", () => {
+      state.isSeeking = true;
+      if (
+        dom.music &&
+        Number.isFinite(dom.music.duration) &&
+        dom.music.duration > 0
+      ) {
+        const previewTime =
+          (dom.progressSlider.value / 100) * dom.music.duration;
+        if (dom.currentTimeEl)
+          dom.currentTimeEl.innerText = formatTime(previewTime);
+      }
+    });
+
+    dom.progressSlider.addEventListener("change", () => {
+      if (
+        dom.music &&
+        Number.isFinite(dom.music.duration) &&
+        dom.music.duration > 0
+      ) {
+        dom.music.currentTime =
+          (dom.progressSlider.value / 100) * dom.music.duration;
+      }
+      state.isSeeking = false;
+    });
+  }
+
+  if (dom.fileInput && dom.fileChosenName) {
+    dom.fileInput.addEventListener("change", () => {
+      const file = dom.fileInput.files?.[0];
+      dom.fileChosenName.innerText = file ? file.name : "Seleccionar archivo";
+    });
+  }
 });
+
+// ==========================================
+// PROGRESO, MODO ALEATORIO Y BLOQUEO DE SUBIDA
+// ==========================================
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+}
+
+function updateProgressUI() {
+  if (!dom.music) return;
+  const current = dom.music.currentTime || 0;
+  const duration = Number.isFinite(dom.music.duration) ? dom.music.duration : 0;
+
+  if (dom.totalDurationEl) {
+    dom.totalDurationEl.innerText = formatTime(duration);
+  }
+
+  if (!state.isSeeking) {
+    if (dom.currentTimeEl) {
+      dom.currentTimeEl.innerText = formatTime(current);
+    }
+    if (dom.progressSlider) {
+      dom.progressSlider.value = duration > 0 ? (current / duration) * 100 : 0;
+    }
+  }
+}
+
+function refillShuffleQueue(excludeIndex = -1) {
+  const indices = state.playlist
+    .map((_, idx) => idx)
+    .filter((idx) => idx !== excludeIndex);
+
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  state.shuffleQueue = indices;
+}
+
+function applyPlayModeUI(isShuffle) {
+  state.isShuffle = Boolean(isShuffle);
+  if (dom.playModeBtn) {
+    dom.playModeBtn.classList.toggle("is-shuffle", state.isShuffle);
+  }
+  if (dom.playModeLabel) {
+    dom.playModeLabel.innerText = state.isShuffle ? "Aleatoria" : "Seguida";
+  }
+}
+
+function togglePlayMode() {
+  const nextShuffleState = !state.isShuffle;
+  applyPlayModeUI(nextShuffleState);
+  localStorage.setItem("quantum_play_shuffle", String(state.isShuffle));
+
+  if (state.isShuffle && state.playlist.length > 0) {
+    refillShuffleQueue(state.currentSongIndex);
+  }
+}
+
+function nextSong() {
+  if (state.playlist.length === 0) return;
+  const shouldPlay = !dom.music.paused;
+
+  if (state.isShuffle) {
+    if (state.playlist.length === 1) {
+      setSong(0, shouldPlay);
+      return;
+    }
+    if (state.shuffleQueue.length === 0) {
+      refillShuffleQueue(state.currentSongIndex);
+    }
+    const nextIdx = state.shuffleQueue.shift();
+    setSong(nextIdx, shouldPlay);
+    return;
+  }
+
+  const nextIdx = (state.currentSongIndex + 1) % state.playlist.length;
+  setSong(nextIdx, shouldPlay);
+}
+
+function prevSong() {
+  if (state.playlist.length === 0) return;
+  const prevIdx =
+    (state.currentSongIndex - 1 + state.playlist.length) %
+    state.playlist.length;
+  setSong(prevIdx, !dom.music.paused);
+}
+
+function setUploadOverlay(active) {
+  if (!dom.uploadOverlay) return;
+  dom.uploadOverlay.classList.toggle("active", active);
+  dom.uploadOverlay.setAttribute("aria-hidden", String(!active));
+}
 
 // ==========================================
 // FONDO ESTELAR
@@ -248,6 +400,7 @@ function setSong(index, autoPlay = true) {
 
   const song = state.playlist[index];
   dom.music.src = song.url;
+  dom.music.load();
   dom.songTitle.innerText = song.titulo;
 
   localStorage.setItem("last_quantum_song_url", song.url);
@@ -260,8 +413,22 @@ function setSong(index, autoPlay = true) {
 
 function nextSong() {
   if (state.playlist.length === 0) return;
+
+  if (state.isShuffle) {
+    if (state.playlist.length === 1) {
+      setSong(0, true);
+      return;
+    }
+    if (state.shuffleQueue.length === 0) {
+      refillShuffleQueue(state.currentSongIndex);
+    }
+    const nextIdx = state.shuffleQueue.shift();
+    setSong(nextIdx, true);
+    return;
+  }
+
   const nextIdx = (state.currentSongIndex + 1) % state.playlist.length;
-  setSong(nextIdx, !dom.music.paused);
+  setSong(nextIdx, true);
 }
 
 function prevSong() {
@@ -269,7 +436,7 @@ function prevSong() {
   const prevIdx =
     (state.currentSongIndex - 1 + state.playlist.length) %
     state.playlist.length;
-  setSong(prevIdx, !dom.music.paused);
+  setSong(prevIdx, true);
 }
 
 // ==========================================
@@ -414,6 +581,7 @@ async function uploadSong() {
   }
 
   state.isUploading = true;
+  setUploadOverlay(true);
   const originalBtnText = uploadBtn.innerText;
   uploadBtn.disabled = true;
   uploadBtn.innerText = "Transmitiendo a la órbita...";
@@ -432,11 +600,13 @@ async function uploadSong() {
 
     titleInput.value = "";
     fileInput.value = "";
+    if (dom.fileChosenName) {
+      dom.fileChosenName.innerText = "Seleccionar archivo";
+    }
     toggleUploadForm(false);
     alert("¡Pista enviada a la constelación con éxito!");
 
     await fetchMusicas();
-    // Selecciona la canción recién subida (última si el backend ordena por inserción, o 0 si es descendente)
     const newIndex = state.playlist.findIndex((s) => s.titulo === titulo);
     setSong(newIndex !== -1 ? newIndex : 0, true);
   } catch (error) {
@@ -444,6 +614,7 @@ async function uploadSong() {
     alert("Hubo un error al procesar el archivo de audio.");
   } finally {
     state.isUploading = false;
+    setUploadOverlay(false);
     uploadBtn.disabled = false;
     uploadBtn.innerText = originalBtnText;
   }

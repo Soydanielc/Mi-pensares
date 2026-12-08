@@ -85,7 +85,7 @@
         <br />
         <div class="signature">
           Atte: Daniel Cadena.<br />
-          Para: ...
+          Para: L.F.
         </div>
 
         <button class="return-btn" onclick="resetExperience()">
@@ -127,7 +127,7 @@
       </div>
     </div>
 
-    <audio id="bg-music" preload="auto" loop></audio>
+    <audio id="bg-music" preload="auto"></audio>
 
     <button id="open-music-btn" onclick="toggleMusicSidebar(true)">
       <i class="fa-solid fa-satellite-dish"></i>
@@ -152,19 +152,46 @@
             <span class="player-label">TRANSMITIENDO:</span>
             <h3 id="current-song-title">Ninguna pista seleccionada</h3>
           </div>
+
+          <!-- Barra de progreso / adelantar o retroceder -->
+          <div class="player-progress-wrap">
+            <span id="current-time" class="time-label">0:00</span>
+            <input
+              type="range"
+              id="song-progress"
+              class="progress-slider"
+              min="0"
+              max="100"
+              value="0"
+              step="0.1"
+              aria-label="Posición de la canción"
+            />
+            <span id="total-duration" class="time-label">0:00</span>
+          </div>
+
           <div class="player-controls">
-            <button onclick="prevSong()">
+            <button onclick="prevSong()" title="Pista anterior">
               <i class="fa-solid fa-backward-step"></i>
             </button>
             <button
               id="player-play-btn"
               class="main-play"
               onclick="toggleMusic()"
+              title="Reproducir / Pausar"
             >
               <i class="fa-solid fa-play"></i>
             </button>
-            <button onclick="nextSong()">
+            <button onclick="nextSong()" title="Siguiente pista">
               <i class="fa-solid fa-forward-step"></i>
+            </button>
+            <button
+              id="play-mode-btn"
+              class="mode-toggle-btn"
+              onclick="togglePlayMode()"
+              title="Cambiar modo de reproducción"
+            >
+              <i class="fa-solid fa-repeat"></i>
+              <span id="play-mode-label">Seguida</span>
             </button>
           </div>
         </div>
@@ -177,42 +204,26 @@
           <i class="fa-solid fa-cloud-arrow-up"></i> Transmitir nueva pista
         </button>
 
-        <div
-          id="upload-section"
-          style="
-            display: none;
-            margin-top: 15px;
-            background: rgba(255, 255, 255, 0.02);
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px dashed var(--yellow-primary);
-          "
-        >
+        <div id="upload-section" class="upload-box" style="display: none">
           <input
             type="text"
             id="song-title-input"
+            class="song-title-input"
             placeholder="Título de la canción"
-            style="
-              width: 100%;
-              padding: 8px;
-              background: #12121c;
-              border: 1px solid rgba(255, 215, 0, 0.3);
-              color: #fff;
-              margin-bottom: 10px;
-              border-radius: 4px;
-            "
           />
+
           <input
             type="file"
             id="song-file-input"
-            accept="audio/mpeg"
-            style="width: 100%; color: var(--text-muted); margin-bottom: 15px"
+            class="sr-only-file"
+            accept="audio/mpeg,audio/*"
           />
-          <button
-            class="action-btn"
-            style="display: block; width: 100%; font-size: 0.85rem"
-            onclick="uploadSong()"
-          >
+          <label for="song-file-input" class="custom-file-btn">
+            <i class="fa-solid fa-compact-disc"></i>
+            <span id="file-chosen-name">Seleccionar archivo</span>
+          </label>
+
+          <button class="action-btn upload-orbit-btn" onclick="uploadSong()">
             Subir a la órbita
           </button>
         </div>
@@ -224,6 +235,34 @@
         >
           <p class="loading-text">Sintonizando frecuencias...</p>
         </div>
+      </div>
+    </div>
+
+    <!-- Pantalla / cristal de carga al subir a la órbita -->
+    <div id="upload-overlay" class="upload-overlay" aria-hidden="true">
+      <div class="upload-crystal-card">
+        <svg
+          class="constellation-svg upload-constellation"
+          viewBox="0 0 100 100"
+        >
+          <path
+            class="pulse-line"
+            d="M 50 35 L 30 15 L 10 35 L 50 85 L 90 35 L 70 15 Z"
+            fill="none"
+            stroke-width="0.7"
+          />
+          <circle class="star-node" cx="50" cy="35" r="2.2" />
+          <circle class="star-node y-node" cx="30" cy="15" r="1.7" />
+          <circle class="star-node" cx="10" cy="35" r="1.9" />
+          <circle class="star-node y-node" cx="50" cy="85" r="2.4" />
+          <circle class="star-node" cx="90" cy="35" r="1.9" />
+          <circle class="star-node y-node" cx="70" cy="15" r="1.7" />
+        </svg>
+        <p class="upload-status-title">ENVIANDO PISTA A LA ÓRBITA</p>
+        <p class="upload-status-sub">
+          Alineando frecuencias con la constelación... No cierres ni vuelvas a
+          pulsar.
+        </p>
       </div>
     </div>
 
